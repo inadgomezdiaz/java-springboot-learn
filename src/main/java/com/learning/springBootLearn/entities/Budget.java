@@ -2,11 +2,14 @@ package com.learning.springBootLearn.entities;
 
 import com.learning.springBootLearn.enums.Month;
 import jakarta.persistence.*;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 @Table(name = "budgets")
 @Entity
@@ -26,10 +29,16 @@ public class Budget{
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Setter
+    @ManyToOne()
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
+
     @CreationTimestamp
     @Column(updatable = false, name = "created_at")
     private Date createdAt;
 
+    @Setter
     @UpdateTimestamp
     @Column(name = "updated_at")
     private Date updatedAt;
@@ -37,20 +46,19 @@ public class Budget{
     public Budget() {
     }
 
-    public Budget(BigDecimal limitAmount, Month month, User user) {
+    public Budget(BigDecimal limitAmount, Month month, User user, Category category) {
         this.limitAmount = limitAmount;
         this.month = month;
         this.user = user;
-
+        this.category = category;
     }
 
     public User getUser() {
         return user;
     }
 
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
+    public Category getCategory() {
+        return category;
     }
 
     public void setCreatedAt(Date createdAt) {
@@ -84,4 +92,5 @@ public class Budget{
     public Date getUpdatedAt() {
         return updatedAt;
     }
+
 }

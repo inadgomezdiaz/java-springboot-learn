@@ -3,17 +3,27 @@ package com.learning.springBootLearn.dto;
 import com.learning.springBootLearn.enums.Month;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
 public class CreateBudgetDto {
 
+    @Getter
     @NotNull
     @Positive
     private BigDecimal limitAmount;
 
+    @Setter
+    @Getter
     @NotNull
     private Month month;
+
+    @Setter
+    @Getter
+    @NotNull
+    private int categoryId;
 
     public CreateBudgetDto() {
     }
@@ -23,19 +33,4 @@ public class CreateBudgetDto {
         this.month = month;
     }
 
-    public BigDecimal getLimitAmount() {
-        return limitAmount;
-    }
-
-    public void setLimitAmount(BigDecimal limitAmount) {
-        this.limitAmount = limitAmount;
-    }
-
-    public Month getMonth() {
-        return month;
-    }
-
-    public void setMonth(Month month) {
-        this.month = month;
-    }
 }
