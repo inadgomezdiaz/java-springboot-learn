@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc            // configura MockMvc sin servidor real
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-class AuthenticationE2ESpec {
+class AuthenticationE2ETest {
 
     @Autowired
     private MockMvc mockMvc;

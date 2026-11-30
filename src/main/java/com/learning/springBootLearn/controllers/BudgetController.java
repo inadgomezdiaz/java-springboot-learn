@@ -1,6 +1,8 @@
 package com.learning.springBootLearn.controllers;
 
 import com.learning.springBootLearn.dto.CreateBudgetDto;
+import com.learning.springBootLearn.dto.ResponseBudgetDto;
+import com.learning.springBootLearn.dto.UpdateBudgetDto;
 import com.learning.springBootLearn.entities.Budget;
 import com.learning.springBootLearn.entities.User;
 import com.learning.springBootLearn.services.BudgetService;
@@ -22,7 +24,7 @@ import java.util.List;
 @RestController
 public class BudgetController {
 
-    final private BudgetService budgetService;
+    private final BudgetService budgetService;
 
     public BudgetController(BudgetService budgetService) {
         this.budgetService = budgetService;
@@ -35,20 +37,20 @@ public class BudgetController {
     }
 
     @GetMapping()
-    public ResponseEntity<List<Budget>> getBudgets(@AuthenticationPrincipal User user) {
-        List<Budget> budgets = this.budgetService.getBudgetsByUser(user);
+    public ResponseEntity<List<ResponseBudgetDto>> getBudgets(@AuthenticationPrincipal User user) {
+        List<ResponseBudgetDto> budgets = this.budgetService.getBudgetsByUser(user);
         return ResponseEntity.ok(budgets);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Budget> getBudget(@PathVariable int id, @AuthenticationPrincipal User user) {
-        Budget budget = this.budgetService.getBudgetById(id, user);
+    public ResponseEntity<ResponseBudgetDto> getBudget(@PathVariable int id, @AuthenticationPrincipal User user) {
+        ResponseBudgetDto budget = this.budgetService.getBudgetByUserId(id, user);
         return ResponseEntity.ok(budget);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Budget> updateBudget(@PathVariable int id, @Valid @RequestBody CreateBudgetDto budget, @AuthenticationPrincipal User user) {
-        Budget updatedBudget = this.budgetService.updateBudget(id, budget, user);
+    public ResponseEntity<ResponseBudgetDto> updateBudget(@PathVariable int id, @Valid @RequestBody UpdateBudgetDto budget, @AuthenticationPrincipal User user) {
+        ResponseBudgetDto updatedBudget = this.budgetService.updateBudget(id, budget, user);
         return ResponseEntity.ok(updatedBudget);
     }
 
