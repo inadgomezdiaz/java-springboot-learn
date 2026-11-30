@@ -2,6 +2,7 @@ package com.learning.springBootLearn.controllers;
 
 import com.learning.springBootLearn.dto.CreateBudgetDto;
 import com.learning.springBootLearn.dto.ResponseBudgetDto;
+import com.learning.springBootLearn.dto.UpdateBudgetDto;
 import com.learning.springBootLearn.entities.Budget;
 import com.learning.springBootLearn.entities.User;
 import com.learning.springBootLearn.services.BudgetService;
@@ -43,13 +44,13 @@ public class BudgetController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ResponseBudgetDto> getBudget(@PathVariable int id, @AuthenticationPrincipal User user) {
-        ResponseBudgetDto budget = this.budgetService.getBudgetById(id, user);
+        ResponseBudgetDto budget = this.budgetService.getBudgetByUserId(id, user);
         return ResponseEntity.ok(budget);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ResponseBudgetDto> updateBudget(@PathVariable int id, @Valid @RequestBody CreateBudgetDto budget, @AuthenticationPrincipal User user) {
-        Budget updatedBudget = this.budgetService.updateBudget(id, budget, user, budget.getCategoryId());
+    public ResponseEntity<ResponseBudgetDto> updateBudget(@PathVariable int id, @Valid @RequestBody UpdateBudgetDto budget, @AuthenticationPrincipal User user) {
+        ResponseBudgetDto updatedBudget = this.budgetService.updateBudget(id, budget, user);
         return ResponseEntity.ok(updatedBudget);
     }
 

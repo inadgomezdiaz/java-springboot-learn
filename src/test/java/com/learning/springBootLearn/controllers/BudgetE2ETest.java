@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class BudgetE2ESpec {
+class BudgetE2ETest  {
 
     @Autowired
     private MockMvc mockMvc;
@@ -35,7 +35,8 @@ class BudgetE2ESpec {
     @Test
     void createBudget_withValidData_returns200AndBudget() throws Exception {
         String token = registerAndGetToken("bob@example.com");
-        String body = "{\"limitAmount\": 500, \"month\": \"january\"}";
+        int categoryId = createCategory(token, "Food");
+        String body = "{\"limitAmount\": 500, \"month\": \"january\", \"categoryId\": " + categoryId + "}";
 
         mockMvc.perform(post("/budget")
                         .header("Authorization", "Bearer " + token)
@@ -50,7 +51,8 @@ class BudgetE2ESpec {
     @Test
     void createBudget_withNegativeLimit_returns400() throws Exception {
         String token = registerAndGetToken("carol@example.com");
-        String body = "{\"limitAmount\": -100, \"month\": \"january\"}";
+        int categoryId = createCategory(token, "Food");
+        String body = "{\"limitAmount\": -100, \"month\": \"january\", \"categoryId\": " + categoryId + "}";
 
         mockMvc.perform(post("/budget")
                         .header("Authorization", "Bearer " + token)
@@ -61,7 +63,7 @@ class BudgetE2ESpec {
 
     @Test
     void createBudget_withoutToken_returns403() throws Exception {
-        String body = "{\"limitAmount\": 500, \"month\": \"january\"}";
+        String body = "{\"limitAmount\": 500, \"month\": \"january\", \"categoryId\": 1}";
 
         mockMvc.perform(post("/budget")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -73,10 +75,12 @@ class BudgetE2ESpec {
     void getBudgets_returnsOnlyOwnBudgets() throws Exception {
         String token = registerAndGetToken("dave@example.com");
         String otherToken = registerAndGetToken("erin@example.com");
+        int categoryId = createCategory(token, "Food");
 
-        int firstId = createBudget(token, 300, "february");
-        int secondId = createBudget(token, 400, "march");
-        createBudget(otherToken, 900, "january");
+        int firstId = createBudget(token, 300, "february", categoryId);
+        int secondId = createBudget(token, 400, "march", categoryId);
+        int otherCategoryId = createCategory(otherToken, "Food");
+        createBudget(otherToken, 900, "january", otherCategoryId);
 
         mockMvc.perform(get("/budget")
                         .header("Authorization", "Bearer " + token))
@@ -90,7 +94,8 @@ class BudgetE2ESpec {
     @Test
     void getBudget_withExistingId_returnsBudget() throws Exception {
         String token = registerAndGetToken("frank@example.com");
-        int id = createBudget(token, 250, "april");
+        int categoryId = createCategory(token, "Food");
+        int id = createBudget(token, 250, "april", categoryId);
 
         mockMvc.perform(get("/budget/" + id)
                         .header("Authorization", "Bearer " + token))
@@ -113,7 +118,8 @@ class BudgetE2ESpec {
     void getBudget_belongingToAnotherUser_returns404() throws Exception {
         String token = registerAndGetToken("hank@example.com");
         String otherToken = registerAndGetToken("ivy@example.com");
-        int id = createBudget(token, 500, "may");
+        int categoryId = createCategory(token, "Food");
+        int id = createBudget(token, 500, "may", categoryId);
 
         mockMvc.perform(get("/budget/" + id)
                         .header("Authorization", "Bearer " + otherToken))
@@ -123,8 +129,9 @@ class BudgetE2ESpec {
     @Test
     void updateBudget_withValidData_returns200AndUpdatedBudget() throws Exception {
         String token = registerAndGetToken("jake@example.com");
-        int id = createBudget(token, 100, "june");
-        String body = "{\"limitAmount\": 800, \"month\": \"july\"}";
+        int categoryId = createCategory(token, "Food");
+        int id = createBudget(token, 100, "june", categoryId);
+        String body = "{\"limitAmount\": 800, \"month\": \"july\", \"categoryId\": " + categoryId + "}";
 
         mockMvc.perform(put("/budget/" + id)
                         .header("Authorization", "Bearer " + token)
@@ -137,23 +144,25 @@ class BudgetE2ESpec {
     }
 
     @Test
-    void updateBudget_belongingToAnotherUser_returns404() throws Exception {
+    void updateBudget_belongingToAnotherUser_returns403() throws Exception {
         String token = registerAndGetToken("kevin@example.com");
         String otherToken = registerAndGetToken("laura@example.com");
-        int id = createBudget(token, 100, "august");
-        String body = "{\"limitAmount\": 999, \"month\": \"september\"}";
+        int categoryId = createCategory(token, "Food");
+        int id = createBudget(token, 100, "august", categoryId);
+        String body = "{\"limitAmount\": 999, \"month\": \"september\", \"categoryId\": " + categoryId + "}";
 
         mockMvc.perform(put("/budget/" + id)
                         .header("Authorization", "Bearer " + otherToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
     }
 
     @Test
     void deleteBudget_withOwnBudget_returns204AndRemovesIt() throws Exception {
         String token = registerAndGetToken("mary@example.com");
-        int id = createBudget(token, 100, "october");
+        int categoryId = createCategory(token, "Food");
+        int id = createBudget(token, 100, "october", categoryId);
 
         mockMvc.perform(delete("/budget/" + id)
                         .header("Authorization", "Bearer " + token))
@@ -165,14 +174,15 @@ class BudgetE2ESpec {
     }
 
     @Test
-    void deleteBudget_belongingToAnotherUser_returns404() throws Exception {
+    void deleteBudget_belongingToAnotherUser_returns403() throws Exception {
         String token = registerAndGetToken("nick@example.com");
         String otherToken = registerAndGetToken("olivia@example.com");
-        int id = createBudget(token, 100, "november");
+        int categoryId = createCategory(token, "Food");
+        int id = createBudget(token, 100, "november", categoryId);
 
         mockMvc.perform(delete("/budget/" + id)
                         .header("Authorization", "Bearer " + otherToken))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
     }
     private String registerAndGetToken(String email) throws Exception {
         register(email);
@@ -201,8 +211,20 @@ class BudgetE2ESpec {
         return objectMapper.readTree(response).get("token").asText();
     }
 
-    private int createBudget(String token, int limitAmount, String month) throws Exception {
-        String body = "{\"limitAmount\": " + limitAmount + ", \"month\": \"" + month + "\"}";
+    private int createCategory(String token, String name) throws Exception {
+        String body = "{\"name\": \"" + name + "\", \"type\": \"EXPENSE\"}";
+        String response = mockMvc.perform(post("/categories/custom")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(response).get("id").asInt();
+    }
+
+    private int createBudget(String token, int limitAmount, String month, int categoryId) throws Exception {
+        String body = "{\"limitAmount\": " + limitAmount + ", \"month\": \"" + month
+                + "\", \"categoryId\": " + categoryId + "}";
 
         String response = mockMvc.perform(post("/budget")
                         .header("Authorization", "Bearer " + token)
