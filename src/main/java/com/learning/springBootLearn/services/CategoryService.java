@@ -24,6 +24,11 @@ public class CategoryService {
 
     public ResponseCategoryDto createCustomCategory(CreateCategoryDto dto, User user) {
         Category category = categoryMapper.fromDtoToEntity(dto.getName(), dto.getType(), user);
+
+        if (categoryRepository.existsByNameAndUserId(dto.getName(), user.getId())) {
+            throw new IllegalArgumentException("Category with this name already exists for the user");
+        }
+
         Category savedCategory = categoryRepository.save(category);
         return categoryMapper.fromEntityToResponseDto(savedCategory);
     }
@@ -36,11 +41,11 @@ public class CategoryService {
 
         return categoryRepository.findAvailableCategories(userId).stream()
                 .map(categoryMapper::fromEntityToResponseDto)
-                .collect(java.util.stream.Collectors.toList());
+                .toList();
 
     }
 
-    public Category updateCategory(int categoryId, UpdateCategoryDto dto) {
+    public ResponseCategoryDto updateCategory(int categoryId, UpdateCategoryDto dto) {
         Category category = categoryRepository.findById(categoryId).orElseThrow(() -> new ResourceNotFoundException("Category not found"));
         if (dto.getName() != null) {
             category.setName(dto.getName());
@@ -48,7 +53,12 @@ public class CategoryService {
         if (dto.getType() != null) {
             category.setType(dto.getType());
         }
-        return categoryRepository.save(category);
+        Category updatedCategory = categoryRepository.save(category);
+
+        return categoryMapper.fromEntityToResponseDto(updatedCategory);
+    }
+    public void deleteCategory(int categoryId) {
+        categoryRepository.deleteById(categoryId);
     }
 
     public Category getCategoryById(int categoryId) {

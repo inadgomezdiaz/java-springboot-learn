@@ -14,4 +14,5 @@ public interface CategoryRepository extends JpaRepository<Category, Integer> {
 
     @Query("SELECT c FROM Category c WHERE c.user.id = :userId OR c.user IS NULL")
     List<Category>  findAvailableCategories(@Param("userId") int userId);
+    boolean existsByNameAndUserId(String name, Integer userId);
 }
