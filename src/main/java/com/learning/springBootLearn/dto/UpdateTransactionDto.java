@@ -1,7 +1,6 @@
 package com.learning.springBootLearn.dto;
 
 import com.learning.springBootLearn.enums.TransactionType;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 import java.time.LocalDate;

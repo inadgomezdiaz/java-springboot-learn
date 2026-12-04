@@ -13,9 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
-
 @RestController()
 @RequestMapping("/transactions")
 public class TransactionController {
@@ -27,7 +24,6 @@ public class TransactionController {
 
     @GetMapping()
     public ResponseEntity<Page<TransactionResponseDto>> allTransaction(@PageableDefault(
-            size = 10,
             sort = "date",
             direction = Sort.Direction.DESC
     ) Pageable pageable, @AuthenticationPrincipal User user) {
