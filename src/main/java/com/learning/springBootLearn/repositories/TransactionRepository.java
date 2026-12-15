@@ -12,5 +12,5 @@ import java.util.Optional;
 public interface TransactionRepository extends JpaRepository<Transaction,Integer>  {
 
     Optional<Transaction> findByIdAndUserId(int id, int userId);
-    Page<Transaction> findAllByUserIdPageable(int userId, Pageable pageable);
+    Page<Transaction> findAllByUserId(int userId, Pageable pageable);
 }
