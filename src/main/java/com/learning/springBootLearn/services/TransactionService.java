@@ -27,7 +27,7 @@ public class TransactionService {
     }
 
     public TransactionResponseDto createTransaction(CreateTransactionDto transaction, User user){
-        Category category = categoryService.getCategoryById(transaction.getCategoryId());
+        Category category = categoryService.getAvailableCategoryById(transaction.getCategoryId(), user.getId());
         Transaction transactionEntity = transactionMapper.fromDtoToEntity(transaction, user, category);
         Transaction savedTransaction =  transactionRepository.save(transactionEntity);
         return transactionMapper.fromEntityToResponseDto(savedTransaction);
@@ -39,7 +39,7 @@ public class TransactionService {
         return transactionMapper.fromEntityToResponseDto(transaction);
     }
     public Page<TransactionResponseDto> getTransactionsByUser(User user, Pageable pageable){
-        return transactionRepository.findAllByUserIdPageable(user.getId(), pageable)
+        return transactionRepository.findAllByUserId(user.getId(), pageable)
                 .map(transactionMapper::fromEntityToResponseDto);
     }
 
@@ -51,17 +51,14 @@ public class TransactionService {
         if (transaction.getDate() != null) {
             existingTransaction.setDate(transaction.getDate());
         }
-        if (transaction.getAmount() >= 0) {
+        if (transaction.getAmount() != null) {
             existingTransaction.setAmount(transaction.getAmount());
-        }
-        if (transaction.getType() != null) {
-            existingTransaction.setType(transaction.getType());
         }
         if (transaction.getDescription() != null) {
             existingTransaction.setDescription(transaction.getDescription());
         }
-        if(transaction.getCategoryId() != 0) {
-            Category category = categoryService.getCategoryById(transaction.getCategoryId());
+        if(transaction.getCategoryId() != null) {
+            Category category = categoryService.getAvailableCategoryById(transaction.getCategoryId(), user.getId());
             existingTransaction.setCategory(category);
         }
 
