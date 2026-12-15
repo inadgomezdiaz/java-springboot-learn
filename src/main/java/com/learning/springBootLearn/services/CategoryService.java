@@ -64,4 +64,12 @@ public class CategoryService {
     public Category getCategoryById(int categoryId) {
         return categoryRepository.findById(categoryId).orElseThrow(() -> new ResourceNotFoundException("Category not found"));
     }
+
+    public Category getAvailableCategoryById(int categoryId, int userId) {
+        Category category = getCategoryById(categoryId);
+        if (category.getUser() != null && category.getUser().getId() != userId) {
+            throw new ResourceNotFoundException("Category not found");
+        }
+        return category;
+    }
 }
