@@ -1,6 +1,5 @@
 package com.learning.springBootLearn.entities;
 
-import com.learning.springBootLearn.enums.TransactionType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,11 +23,6 @@ public class Transaction {
     @Column(nullable = false)
     @Getter
     @Setter
-    private TransactionType type;
-
-    @Column(nullable = false)
-    @Getter
-    @Setter
     private String description;
 
     @Column(nullable = false)
@@ -48,9 +42,11 @@ public class Transaction {
     @Setter
     private Category category;
 
-    public Transaction( double amount, TransactionType type, String description, LocalDate date, User user, Category category) {
+    protected Transaction() {
+    }
+
+    public Transaction( double amount, String description, LocalDate date, User user, Category category) {
         this.amount = amount;
-        this.type = type;
         this.description = description;
         this.date = date;
         this.user = user;

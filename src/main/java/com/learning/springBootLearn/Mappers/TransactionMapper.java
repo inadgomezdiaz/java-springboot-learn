@@ -12,7 +12,6 @@ public class TransactionMapper {
     public Transaction fromDtoToEntity(CreateTransactionDto transactionDto, User user, Category category) {
         return new Transaction(
             transactionDto.getAmount(),
-            transactionDto.getType(),
             transactionDto.getDescription(),
             transactionDto.getDate(),
             user,
@@ -25,7 +24,7 @@ public class TransactionMapper {
             savedTransaction.getId(),
             savedTransaction.getAmount(),
             savedTransaction.getDate(),
-            savedTransaction.getType(),
+            savedTransaction.getCategory().getType(),
             savedTransaction.getDescription(),
             savedTransaction.getCategory().getName()
         );

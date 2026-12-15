@@ -1,23 +1,27 @@
 package com.learning.springBootLearn.dto;
 
-import com.learning.springBootLearn.enums.TransactionType;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
 public class UpdateTransactionDto {
     @Getter
-    double amount;
+    @Setter
+    @Positive
+    private Double amount;
 
     @Getter
-    LocalDate date;
+    @Setter
+    private LocalDate date;
 
     @Getter
-    TransactionType type;
+    @Setter
+    private String description;
 
     @Getter
-    String description;
-
-    @Getter
-    int categoryId;
+    @Setter
+    @Positive
+    private Integer categoryId;
 }

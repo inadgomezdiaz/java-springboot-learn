@@ -5,6 +5,7 @@ import com.learning.springBootLearn.dto.TransactionResponseDto;
 import com.learning.springBootLearn.dto.UpdateTransactionDto;
 import com.learning.springBootLearn.entities.User;
 import com.learning.springBootLearn.services.TransactionService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -36,12 +37,12 @@ public class TransactionController {
     }
 
     @PostMapping()
-    public ResponseEntity<TransactionResponseDto> createTransaction(@RequestBody CreateTransactionDto transaction, @AuthenticationPrincipal User user) {
+    public ResponseEntity<TransactionResponseDto> createTransaction(@Valid @RequestBody CreateTransactionDto transaction, @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(transactionService.createTransaction(transaction, user));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TransactionResponseDto> updateTransaction(@PathVariable int id, @RequestBody UpdateTransactionDto transaction, @AuthenticationPrincipal User user) {
+    public ResponseEntity<TransactionResponseDto> updateTransaction(@PathVariable int id, @Valid @RequestBody UpdateTransactionDto transaction, @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(transactionService.updateTransaction(id, transaction, user));
     }
 
